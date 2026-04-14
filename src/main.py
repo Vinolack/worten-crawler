@@ -35,7 +35,8 @@ async def submit_task(request: schemas.TaskSubmitRequest, background_tasks: Back
         request.type, 
         request.urls, 
         JOBS_DB, 
-        job_id
+        job_id,
+        request.max_pages
     )
 
     return {

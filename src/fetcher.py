@@ -5,7 +5,7 @@ import logging
 import requests
 import threading
 from typing import Optional
-import configloader
+import src.configloader as configloader
 
 logger = logging.getLogger('worten_scraper')
 c = configloader.config()
@@ -28,7 +28,7 @@ def get_proxy_config(force_rotate=False):
         state = _PROXY_SESSION_STATE
         if force_rotate or state["session_id"] is None or state["request_count"] >= state["limit"]:
             session_id = ''.join(random.choices(string.ascii_letters + string.digits, k=8))
-            full_username = f"{PROXY_USER_BASE}-country-PT-sid-{session_id}-stime-60"
+            full_username = f"{PROXY_USER_BASE}-sid-{session_id}-stime-60"
             state["session_id"] = session_id
             state["current_config"] = {
                 "host": PROXY_HOST, "port": PROXY_PORT, 

@@ -2,6 +2,7 @@ import re
 import logging
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
+import json
 
 logger = logging.getLogger('worten_scraper')
 BASE_URL = "https://www.worten.pt"
@@ -37,7 +38,7 @@ def extract_product_details(html_content: str, product_url: str):
     price_el = soup.select_one(".product-price-info .price__numbers")
     if price_el: details["价格"] = price_el.get_text(strip=True)
 
-    # 3. 运费 (原本的路径映射)
+    # 3. 运费
     shipping_found = False
     lt_boxes = soup.select(".lead-time-box__price, .lead-time-box__option")
     for box in lt_boxes:
@@ -159,3 +160,38 @@ def extract_other_sellers(html_content: str, product_url: str):
         sellers_list.append(seller_info)
 
     return sellers_list
+
+def extract_shop_product_urls(html_content: str) -> list:
+    """仅从店铺/搜索列表页提取商品链接"""
+    if not html_content:
+        return []
+    
+    urls = []
+    soup = BeautifulSoup(html_content, 'html.parser')
+    
+    # 优先使用 JSON-LD 提取 (速度快，抗页面 DOM 变化)
+    json_ld_script = soup.find('script', id='schema-jsonld-filtered-grid-item-list')
+    if json_ld_script and json_ld_script.string:
+        try:
+            data = json.loads(json_ld_script.string)
+            items = data.get('itemListElement', [])
+            for item in items:
+                prod = item.get('item', {})
+                url = prod.get('url')
+                if url:
+                    urls.append(url)
+            if urls:
+                return urls
+        except Exception as e:
+            logger.error(f"JSON-LD parsing failed for URLs: {e}")
+            pass
+            
+    # Fallback：降级使用 DOM 提取链接
+    link_tags = soup.select("article.product-card a.w-app-link")
+    for link in link_tags:
+        href = link.get('href')
+        if href:
+            urls.append(urljoin(BASE_URL, href))
+            
+    # 去重并返回
+    return list(set(urls))
