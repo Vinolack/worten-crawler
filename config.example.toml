@@ -1,0 +1,15 @@
+default_pages = 1
+IMAGE_HOST_UPLOAD_URL = ""
+IMAGE_TOKEN = ""
+MAX_WORKERS = 3
+THREAD_LIMIT = 10
+
+[api]
+cf_host = ""
+cf_port = 3000
+
+[proxy]
+PROXY_HOST = ""
+PROXY_PORT = 
+PROXY_USER_BASE = ""
+PROXY_PASS = ""
